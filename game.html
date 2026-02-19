@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flappy Bird Clone - Original Graphics</title>
+    <style>
+        /* СТИЛИ ИЗ style.css */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(180deg, #4ec0ca 0%, #87ceeb 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            image-rendering: pixelated;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            height: 600px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: #4ec0ca;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            transition: opacity 0.3s;
+        }
+
+        .screen.hidden { display: none !important; }
+
+        .menu-content {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border: 4px solid #000;
+            border-radius: 8px;
+            box-shadow: 0 8px 0 #000, 0 12px 20px rgba(0, 0, 0, 0.4);
+            max-width: 90%;
+        }
+
+        .game-title {
+            font-size: 48px;
+            font-weight: bold;
+            color: #ff6b35;
+            text-shadow: 3px 3px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            line-height: 1.1;
+        }
+
+        .pixel-bird-icon {
+            width: 40px; height: 40px;
+            margin: 0 auto 20px;
+            background: #ffeb3b;
+            border: 3px solid #000;
+            border-radius: 4px;
+            position: relative;
+            box-shadow: 2px 2px 0 #000;
+        }
+
+        .pixel-bird-icon::before {
+            content: ''; position: absolute; width: 8px; height: 8px; background: #000; border-radius: 50%; top: 8px; right: 8px;
+        }
+
+        .pixel-bird-icon::after {
+            content: ''; position: absolute; width: 12px; height: 8px; background: #ff9800; border: 2px solid #000; right: -12px; top: 14px; clip-path: polygon(0 50%, 100% 0, 100% 100%);
+        }
+
+        .difficulty-section {
+            margin: 20px 0; padding: 15px; background: #f5f5f5; border: 3px solid #000; border-radius: 4px;
+        }
+
+        #difficulty {
+            width: 100%; padding: 10px; font-size: 16px; font-family: 'Courier New', monospace; font-weight: bold; border: 3px solid #000; border-radius: 4px; background: white; cursor: pointer;
+        }
+
+        .game-btn {
+            padding: 12px 30px; font-size: 18px; font-weight: bold; font-family: 'Courier New', monospace; color: white; background: #ff6b35; border: 3px solid #000; border-radius: 4px; cursor: pointer; margin: 10px; box-shadow: 0 4px 0 #000; transition: all 0.1s; text-transform: uppercase;
+        }
+
+        .game-btn:hover { background: #ff8555; transform: translateY(-2px); box-shadow: 0 6px 0 #000; }
+        .game-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #000; }
+        .game-btn.secondary { background: #757575; }
+
+        .score-hud {
+            position: absolute; top: 30px; left: 50%; transform: translateX(-50%); font-size: 48px; font-weight: bold; color: white; text-shadow: 3px 3px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000; z-index: 5; pointer-events: none;
+        }
+
+        .score-display {
+            margin: 20px 0; padding: 15px; background: #f5f5f5; border: 3px solid #000; border-radius: 4px;
+        }
+
+        .score-item {
+            display: flex; justify-content: space-between; align-items: center; margin: 10px 0; padding: 8px; background: white; border: 2px solid #ddd; border-radius: 4px;
+        }
+
+        .score-value { font-size: 24px; font-weight: bold; color: #ff6b35; text-shadow: 1px 1px 0 #000; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <canvas id="gameCanvas"></canvas>
+        
+        <div id="menu" class="screen">
+            <div class="menu-content">
+                <h1 class="game-title">FLAPPY<br>BIRD</h1>
+                <div class="pixel-bird-icon"></div>
+                
+                <div class="difficulty-section">
+                    <label for="difficulty">Сложность:</label>
+                    <select id="difficulty">
+                        <option value="easy">Лёгкая</option>
+                        <option value="normal" selected>Нормальная</option>
+                        <option value="hard">Сложная</option>
+                    </select>
+                </div>
+                
+                <button id="startBtn" class="game-btn">СТАРТ</button>
+            </div>
+        </div>
+        
+        <div id="gameOver" class="screen hidden">
+            <div class="menu-content">
+                <h2 style="color:#d32f2f; font-size:36px; margin-bottom:20px;">GAME OVER</h2>
+                
+                <div class="score-display">
+                    <div class="score-item">
+                        <span>Счёт:</span>
+                        <span id="finalScore" class="score-value">0</span>
+                    </div>
+                    <div class="score-item">
+                        <span>Рекорд:</span>
+                        <span id="bestScore" class="score-value">0</span>
+                    </div>
+                </div>
+                
+                <button id="restartBtn" class="game-btn">ЗАНОВО</button>
+                <button id="menuBtn" class="game-btn secondary">МЕНЮ</button>
+            </div>
+        </div>
+        
+        <div id="gameUI" class="hidden">
+            <div id="score" class="score-hud">0</div>
+        </div>
+    </div>
+
+    <script>
+        // ЛОГИКА И ГРАФИКА ИЗ game.js
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const menu = document.getElementById('menu');
+        const gameOverScreen = document.getElementById('gameOver');
+        const gameUI = document.getElementById('gameUI');
+        const scoreDisplay = document.getElementById('score');
+        const finalScoreDisplay = document.getElementById('finalScore');
+        const bestScoreDisplay = document.getElementById('bestScore');
+        const difficultySelect = document.getElementById('difficulty');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const menuBtn = document.getElementById('menuBtn');
+
+        canvas.width = 400;
+        canvas.height = 600;
+
+        const DIFFICULTY_SETTINGS = {
+            easy: { gap: 190, pipeSpeed: 5.5, gravity: 0.15, jumpStrength: -4.0, pipeSpawnRate: 1400 },
+            normal: { gap: 170, pipeSpeed: 7, gravity: 0.18, jumpStrength: -4.5, pipeSpawnRate: 1100 },
+            hard: { gap: 150, pipeSpeed: 9.5, gravity: 0.22, jumpStrength: -5.0, pipeSpawnRate: 900 }
+        };
+
+        let gameState = 'menu';
+        let score = 0;
+        let bestScore = localStorage.getItem('flappyBestScore') || 0;
+        let currentDifficulty = 'normal';
+        let pipes = [];
+        let pipeTimer = 0;
+        let clouds = [];
+
+        function createCloud(isInitial = false) {
+            return {
+                x: isInitial ? Math.random() * canvas.width : canvas.width + 100,
+                y: Math.random() * 250,
+                speed: 0.2 + Math.random() * 0.4,
+                size: 30 + Math.random() * 40
+            };
+        }
+        for (let i = 0; i < 6; i++) clouds.push(createCloud(true));
+
+        const bird = {
+            x: 80, y: 250, width: 38, height: 26, velocity: 0, rotation: 0, flap: 0,
+            reset() { this.y = 250; this.velocity = 0; this.rotation = 0; },
+            jump() { this.velocity = DIFFICULTY_SETTINGS[currentDifficulty].jumpStrength; },
+            update() {
+                const settings = DIFFICULTY_SETTINGS[currentDifficulty];
+                this.velocity += settings.gravity;
+                if (this.velocity > 7) this.velocity = 7;
+                this.y += this.velocity;
+                this.rotation = Math.min(Math.PI / 4, Math.max(-Math.PI / 8, this.velocity * 0.1));
+                this.flap += 0.1;
+                if (this.y + this.height >= canvas.height - 100 || this.y <= 0) gameOver();
+            },
+            draw() {
+                ctx.save();
+                ctx.translate(this.x + this.width / 2, this.y + this.height / 2);
+                ctx.rotate(this.rotation);
+                
+                // ТЕЛО ПТИЦЫ (Оригинальный градиент)
+                let bodyGrad = ctx.createRadialGradient(-5, -5, 2, 0, 0, 20);
+                bodyGrad.addColorStop(0, '#FFF380');
+                bodyGrad.addColorStop(1, '#FFD700');
+                ctx.fillStyle = bodyGrad;
+                ctx.beginPath();
+                ctx.roundRect(-this.width/2, -this.height/2, this.width, this.height, 8);
+                ctx.fill();
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // КРЫЛО
+                ctx.fillStyle = '#FFA500';
+                let flapY = Math.sin(this.flap) * 5;
+                ctx.beginPath();
+                ctx.roundRect(-15, flapY - 2, 18, 10, 4);
+                ctx.fill();
+                ctx.stroke();
+
+                // ГЛАЗ
+                ctx.fillStyle = 'white';
+                ctx.beginPath(); ctx.arc(10, -5, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = 'black';
+                ctx.beginPath(); ctx.arc(12, -5, 2.5, 0, Math.PI * 2); ctx.fill();
+
+                // КЛЮВ
+                ctx.fillStyle = '#FF6347';
+                ctx.beginPath();
+                ctx.moveTo(this.width/2 - 2, 0); ctx.lineTo(this.width/2 + 8, 4); ctx.lineTo(this.width/2 - 2, 8);
+                ctx.fill(); ctx.stroke();
+                ctx.restore();
+            }
+        };
+
+        class Pipe {
+            constructor() {
+                const s = DIFFICULTY_SETTINGS[currentDifficulty];
+                this.width = 65;
+                this.gap = s.gap;
+                this.x = canvas.width;
+                this.topHeight = 50 + Math.random() * (canvas.height - 300 - this.gap);
+                this.speed = s.pipeSpeed;
+                this.scored = false;
+            }
+            update() { this.x -= this.speed; }
+            draw() {
+                const drawPart = (y, h, isTop) => {
+                    let grad = ctx.createLinearGradient(this.x, 0, this.x + this.width, 0);
+                    grad.addColorStop(0, '#538F23'); grad.addColorStop(0.3, '#A3E048'); grad.addColorStop(1, '#538F23');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(this.x, y, this.width, h);
+                    ctx.strokeRect(this.x, y, this.width, h);
+                    const capH = 25; const capW = this.width + 10;
+                    ctx.fillRect(this.x - 5, isTop ? y + h - capH : y, capW, capH);
+                    ctx.strokeRect(this.x - 5, isTop ? y + h - capH : y, capW, capH);
+                };
+                drawPart(0, this.topHeight, true);
+                drawPart(this.topHeight + this.gap, canvas.height - 100 - (this.topHeight + this.gap), false);
+            }
+        }
+
+        function drawWorld() {
+            let skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            skyGrad.addColorStop(0, '#4EC0CA'); skyGrad.addColorStop(1, '#D1F2F3');
+            ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+            ctx.beginPath(); ctx.arc(330, 70, 45, 0, Math.PI * 2); ctx.fill();
+
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            clouds.forEach(c => {
+                ctx.beginPath();
+                ctx.arc(c.x, c.y, c.size * 0.4, 0, Math.PI * 2);
+                ctx.arc(c.x + c.size * 0.3, c.y - 10, c.size * 0.4, 0, Math.PI * 2);
+                ctx.arc(c.x + c.size * 0.6, c.y, c.size * 0.4, 0, Math.PI * 2);
+                ctx.fill();
+                c.x -= c.speed;
+                if (c.x + c.size * 2 < 0) Object.assign(c, createCloud());
+            });
+
+            const gY = canvas.height - 100;
+            ctx.fillStyle = 'rgba(0,0,0,0.1)'; ctx.fillRect(0, gY, canvas.width, 10);
+            ctx.fillStyle = '#DEB887'; ctx.fillRect(0, gY + 10, canvas.width, 90);
+            ctx.fillStyle = '#7CB342'; ctx.fillRect(0, gY, canvas.width, 20);
+            ctx.strokeStyle = '#558B2F'; ctx.strokeRect(0, gY, canvas.width, 20);
+        }
+
+        function update() {
+            if (gameState !== 'playing') return;
+            bird.update();
+            pipeTimer += 16.6;
+            if (pipeTimer >= DIFFICULTY_SETTINGS[currentDifficulty].pipeSpawnRate) {
+                pipes.push(new Pipe()); pipeTimer = 0;
+            }
+            for (let i = pipes.length - 1; i >= 0; i--) {
+                pipes[i].update();
+                if (bird.x + bird.width - 5 > pipes[i].x && bird.x + 5 < pipes[i].x + pipes[i].width) {
+                    if (bird.y + 5 < pipes[i].topHeight || bird.y + bird.height - 5 > pipes[i].topHeight + pipes[i].gap) gameOver();
+                }
+                if (!pipes[i].scored && pipes[i].x + pipes[i].width < bird.x) {
+                    pipes[i].scored = true; score++; scoreDisplay.textContent = score;
+                }
+                if (pipes[i].x + pipes[i].width < -50) pipes.splice(i, 1);
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawWorld();
+            pipes.forEach(p => p.draw());
+            bird.draw();
+            requestAnimationFrame(draw);
+        }
+
+        function startGame() {
+            currentDifficulty = difficultySelect.value;
+            gameState = 'playing'; score = 0; scoreDisplay.textContent = '0';
+            pipes = []; pipeTimer = 0; bird.reset(); bird.velocity = -2.5;
+            menu.classList.add('hidden'); gameOverScreen.classList.add('hidden'); gameUI.classList.remove('hidden');
+        }
+
+        function gameOver() {
+            if (gameState === 'gameover') return;
+            gameState = 'gameover';
+            if (score > bestScore) { bestScore = score; localStorage.setItem('flappyBestScore', bestScore); }
+            finalScoreDisplay.textContent = score; bestScoreDisplay.textContent = bestScore;
+            gameUI.classList.add('hidden'); gameOverScreen.classList.remove('hidden');
+        }
+
+        window.addEventListener('keydown', (e) => { if (e.code === 'Space' && gameState === 'playing') { e.preventDefault(); bird.jump(); } });
+        canvas.addEventListener('mousedown', () => { if (gameState === 'playing') bird.jump(); });
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+        menuBtn.addEventListener('click', () => { gameState = 'menu'; menu.classList.remove('hidden'); gameOverScreen.classList.add('hidden'); });
+
+        bestScoreDisplay.textContent = bestScore;
+        setInterval(update, 16.6);
+        draw();
+    </script>
+</body>
+</html>
